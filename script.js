@@ -229,3 +229,75 @@ reset();equip(dino);loop();
 const ref=db.doc('data/users/'+await user.id()+'/save'),start=coins,snap=await ref.get();
 if(snap.exists){const d=snap.data();coins=d.c+(coins-start);owned=[...new Set([...d.o,...owned])];dino=d.d}
 store=ref;equip(dino)}catch(e){say('No se pudo cargar tu progreso guardado.')}})();
+
+
+// --- MODO SUPERVIVENCIA DE KAIJUS ---
+const survivalPanel=document.createElement('section');
+survivalPanel.id='survival';
+survivalPanel.innerHTML='<div class="meterline"><span>🍖 Hambre</span><meter id="foodMeter" min="0" max="100" value="100"></meter><b id="foodNum">100</b></div><div class="meterline"><span>💧 Agua</span><meter id="waterMeter" min="0" max="100" value="100"></meter><b id="waterNum">100</b></div><div class="meterline"><span>✨ Evolución</span><meter id="xpMeter" min="0" max="100" value="0"></meter><b id="xpNum">0</b></div><div id="stage">Kaiju pequeño · Nivel 1</div><p id="survivalHint">Explora: los cristales verdes dan alimento y energía; los charcos azules dan agua.</p>';
+$('c').before(survivalPanel);
+let food=100,water=100,growth=0,growthLevel=0;
+const growthNames=['Kaiju pequeño','Kaiju joven','Kaiju adulto','Kaiju titán'];
+const foodNodes=[],waterNodes=[];
+function makeFood(x,z){
+ const g=new THREE.Group();
+ const core=mesh(g,new THREE.OctahedronGeometry(.65,0),'#79f04b',0,1,0,.8,1.2,.8);
+ const glow=new THREE.PointLight('#83ff4b',1.5,7);glow.position.y=1;g.add(glow);
+ g.position.set(x,0,z);S.add(g);foodNodes.push({g,active:true,core});
+}
+function makeWater(x,z){
+ const g=new THREE.Group();
+ const pool=mesh(g,new THREE.CylinderGeometry(2.1,2.1,.08,24),'#32bce8',0,.06,0);
+ pool.material.transparent=true;pool.material.opacity=.72;
+ const edge=mesh(g,new THREE.TorusGeometry(2.1,.09,8,24),'#a5f4ff',0,.12,0);edge.rotation.x=Math.PI/2;
+ g.position.set(x,0,z);S.add(g);waterNodes.push({g,active:true});
+}
+[[-12,-4],[12,9],[5,-16],[-22,13],[25,-8],[0,22],[31,15],[-30,-18]].forEach(p=>makeFood(p[0],p[1]));
+[[-16,20],[18,-25],[32,2],[-32,4]].forEach(p=>makeWater(p[0],p[1]));
+function setStage(){
+ const next=growth<100?0:growth<250?1:growth<500?2:3;
+ if(next!==growthLevel){
+  growthLevel=next;
+  const old=maxA;
+  maxA=100+growthLevel*35;
+  a=Math.min(maxA,a+(maxA-old));
+  A.scale.setScalar(1+growthLevel*.18);
+  say('¡Tu kaiju ha crecido! Ahora es '+growthNames[growthLevel]+'.');
+  hud();
+ }
+ $('stage').textContent=growthNames[growthLevel]+' · Nivel '+(growthLevel+1);
+ $('xpMeter').value=growthLevel===3?100:(growth-(growthLevel===0?0:growthLevel===1?100:250));
+ $('xpMeter').max=growthLevel===0?100:growthLevel===1?150:growthLevel===2?250:100;
+ $('xpNum').textContent=growthLevel===3?'MAX':Math.max(0,Math.round(growth));
+}
+function survivalHud(){
+ $('foodMeter').value=food;$('foodNum').textContent=Math.round(food);
+ $('waterMeter').value=water;$('waterNum').textContent=Math.round(water);
+}
+function collectNode(node,type){
+ node.active=false;node.g.visible=false;
+ if(type==='food'){
+  food=Math.min(100,food+38);growth=Math.min(500,growth+35);
+  say('¡Encontraste alimento y energía! Tu kaiju está creciendo.');
+ }else{
+  water=Math.min(100,water+45);
+  say('¡Tu kaiju bebió agua fresca!');
+ }
+ setStage();survivalHud();
+ setTimeout(()=>{node.g.visible=true;node.active=true},18000);
+}
+setInterval(()=>{
+ if(over)return;
+ food=Math.max(0,food-.22);water=Math.max(0,water-.32);
+ if(food===0||water===0){
+  a=Math.max(1,a-.7);hud();
+  if(food===0&&water===0)say('Busca alimento y agua para recuperar fuerzas.');
+  else if(food===0)say('Tienes hambre: busca cristales verdes.');
+  else say('Tienes sed: busca un charco azul.');
+ }
+ const p=A.position;
+ foodNodes.forEach(n=>{if(n.active&&Math.hypot(p.x-n.g.position.x,p.z-n.g.position.z)<2.4)collectNode(n,'food')});
+ waterNodes.forEach(n=>{if(n.active&&Math.hypot(p.x-n.g.position.x,p.z-n.g.position.z)<3.2)collectNode(n,'water')});
+ survivalHud();
+},1000);
+survivalHud();setStage();
