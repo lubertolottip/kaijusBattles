@@ -84,13 +84,13 @@ for(const z of[-1,1]){for(const x of[-1.3,0,1.3]){mesh(V,cyl,vc,x,.9,z*1.1,.25,1
 mesh(V,ball,'#fff45c',3.7,3.8,z*.4,.14,.14,.14);mesh(V,cone,'#7df3ff',3,4.7,z*.5,.14,1.7,.14).rotation.x=z*.5}
 for(let i=0;i<6;i++)mesh(V,cone,'#7df3ff',1.3-i*.55,3.3+Math.sin(i*.8)*.2,0,.28,1.5-i*.1,.28).rotation.z=.35;
 for(let i=0;i<5;i++)mesh(V,ball,vc,-2-i*.6,2.1-i*.2,0,.65-i*.09,.45-i*.05,.5-i*.07);
-V.scale.setScalar(2.2);V.position.set(18,0,-16);V.userData={hp:400,max:400,reach:6,gain:200};S.add(V);foes.push(V);
+V.scale.setScalar(4.2);V.position.set(24,0,-22);V.userData={hp:1200,max:1200,reach:11,gain:500};S.add(V);foes.push(V);
 const bolts=[];
-function lightning(){const p=A.position,d=Math.hypot(p.x-V.position.x,p.z-V.position.z);if(V.userData.ridden||V.userData.hp<=0||d>28||hidden())return;
-V.rotation.y=Math.atan2(V.position.z-p.z,p.x-V.position.x);const hx=p.x+Math.random()*4-2,hz=p.z+Math.random()*4-2;
-const ring=mesh(S,new THREE.CylinderGeometry(1.8,1.8,.08,20),'#ffe600',hx,.1,hz);say('¡Voltragón carga un rayo! Sal del círculo.');tone(100,900,.9,.12);
-setTimeout(()=>{S.remove(ring);let x=hx,z=hz;const g=new THREE.Group();for(let i=0;i<8;i++){const m=new THREE.Mesh(cyl,new THREE.MeshBasicMaterial({color:'#e8fbff'}));m.position.set(x,i*2+1,z);m.scale.set(.18,2.3,.18);m.rotation.z=i%2?.4:-.4;g.add(m)}S.add(g);setTimeout(()=>S.remove(g),250);noise(.9,900,.8);
-if(Math.hypot(A.position.x-hx,A.position.z-hz)<2&&a>0){a=Math.max(0,a-20);hud();say('¡Te cayó un rayo: -20!');if(!a)end()}},1100)}
+function lightning(){const p=A.position,d=Math.hypot(p.x-V.position.x,p.z-V.position.z);$('vboss').hidden=V.userData.hp<=0||d>48;$('vbn').textContent=V.userData.hp;$('vbm').value=V.userData.hp;if(V.userData.ridden||V.userData.hp<=0||d>38||hidden())return;
+V.rotation.y=Math.atan2(V.position.z-p.z,p.x-V.position.x);const hx=p.x+Math.random()*5-2.5,hz=p.z+Math.random()*5-2.5;
+const ring=mesh(S,new THREE.CylinderGeometry(3.2,3.2,.1,28),'#ffe600',hx,.1,hz);say('¡VOLTRAGÓN GIGANTE invoca un rayo! ¡Sal del círculo amarillo!');tone(75,1100,1,.18);
+setTimeout(()=>{S.remove(ring);const pts=[new THREE.Vector3(hx,22,hz)];for(let i=1;i<9;i++)pts.push(new THREE.Vector3(hx+(Math.random()-.5)*3,22-i*2.6,hz+(Math.random()-.5)*3));pts.push(new THREE.Vector3(hx,.2,hz));const geo=new THREE.BufferGeometry().setFromPoints(pts),bolt=new THREE.Line(geo,new THREE.LineBasicMaterial({color:'#e8fbff'}));const glow=new THREE.PointLight('#65eaff',5,18);glow.position.set(hx,5,hz);S.add(bolt,glow);setTimeout(()=>{S.remove(bolt,glow);geo.dispose()},420);noise(.9,1100,.9);
+if(Math.hypot(A.position.x-hx,A.position.z-hz)<3.5&&a>0){a=Math.max(0,a-32);hud();say('¡El rayo gigante te alcanzó: -32!');if(!a)end()}},1250)}
 setInterval(lightning,4000);
 // Águila MAX: águila gigante, jefe volador
 const E=new THREE.Group(),eb='#4a2f1d',ew='#f3eee0',eg='#f2b21b';
