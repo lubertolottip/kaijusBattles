@@ -121,3 +121,30 @@ button::after {
     left: 28px;
     top: 28px;
 }
+
+
+/* Panel de supervivencia */
+#vboss {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 42px);
+    left: 0;
+    right: 0;
+    z-index: 5;
+    background: #071923dd;
+    border: 1px solid #7df3ff;
+    padding: 6px 16px;
+}
+#vboss[hidden] { display: none; }
+#vbm { width: 100%; height: 18px; display: block; }
+#survival {
+    margin: 8px auto;
+    max-width: 560px;
+    padding: 9px 12px;
+    background: #10251ddd;
+    border: 1px solid #8acb70;
+    border-radius: 12px;
+    text-align: left;
+}
+#survival .meterline { display: grid; grid-template-columns: 82px 1fr 34px; gap: 7px; align-items: center; margin: 4px 0; font-size: .88rem; }
+#survival meter { width: 100%; height: 14px; }
+#survival #stage { text-align: center; font-weight: 700; color: #d8f4a5; margin-top: 5px; }
