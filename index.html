@@ -15,6 +15,11 @@
         <h1>Peleas de Kaijus</h1>
         <p id="sc"></p>
         <p id="hp"></p>
+        <div id="boss" hidden>
+            👑 Jefe Águila MAX: <b id="bn">480</b> / 480
+            <meter id="bm" max="480" low="160" optimum="480" value="480"></meter>
+        </div>
+        <div id="dead" role="alert" hidden>HAS MUERTO</div>
         <canvas id="c" aria-label="Arena en 3D"></canvas>
         <p id="msg" aria-live="polite">Muévete y ataca.</p>
         <div class="joysticks">
@@ -30,11 +35,17 @@
             </div>
         </div>
         <div><button data-k="0">Morder</button><button data-k="1">Veneno</button><button
-                data-k="2">Coletazo</button><button data-k="3">Embestir</button><button data-k="4">Salto
-                crítico</button><button data-k="5">Zarpazo</button></div>
+                data-k="2">Coletazo</button><button data-k="3">Embestir</button><button data-k="4">Salto crítico</button><button data-k="5">Zarpazo</button></div>
         <button id="sh">🪙 Tienda</button>
-        <div id="shop" hidden></div><button id="mu">🔊 Sonido</button><button id="jp">Saltar</button><button id="vw">Ver
-            en tercera persona</button><button id="fs">Pantalla completa</button><button id="again" hidden></button>
+        <div id="shop" hidden></div>
+        <button id="mu">🔊 Sonido</button>
+        <button id="fly" hidden>🦅 Volar</button>
+        <button id="hu">🧑 Ser humano</button>
+        <button id="mt">🐎 Montar</button>
+        <button id="jp">Saltar</button>
+        <button id="vw">Ver en tercera persona</button>
+        <button id="fs">Pantalla completa</button>
+        <button id="again" hidden></button>
     </main>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="script.js"></script>
